@@ -1,32 +1,80 @@
-# WebMotorControl
+# ESP32 Local Web Motor Control
 
-An ESP32-based motor controller featuring a web interface for controlling DC motors with acceleration ramping, encoder feedback, and PID position control.
+An ESP32-based motor control framework featuring a responsive web interface for controlling DC motors with smooth motion profiles. The long-term goal is to create a modular motion control platform supporting encoder feedback, PID control, persistent configuration, OTA updates, and multiple motor types.
 
-## Features
+---
 
-- ESP32 firmware
+## Current Features
+
+- ESP32 firmware using PlatformIO
 - Local web interface
 - PWM motor control
-- Soft acceleration/deceleration
+- Motion controller abstraction
+- Configurable Wi-Fi credentials
+- Git-based development workflow
+
+---
+
+## Planned Features
+
 - Encoder feedback
-- Position and speed control
-- OTA firmware updates (planned)
+- PID position and speed control
+- Motion profiles
+- Configuration storage
+- OTA firmware updates
+- REST API
+- Authentication
+- Multiple motor support
+
+---
 
 ## Hardware
 
 - ESP32-WROOM-32
-- HW-039 H-Bridge (initial testing)
+- HW-039 H-Bridge (development)
 - DC Gear Motor
 - Incremental Encoder (planned)
 
-## Development Environment
+---
 
+## Software
+
+- C++
 - PlatformIO
 - VS Code
-- C++
 - Git
 - GitHub
 
-## Project Status
+---
 
-🚧 Early Development
+## Repository Structure
+
+```text
+src/        Firmware source
+include/    Header files
+lib/        Reusable libraries
+data/       Web interface
+docs/       Project documentation
+hardware/   Wiring and hardware
+images/     Screenshots and diagrams
+```
+
+---
+
+## Documentation
+
+Documentation is located in the `docs` folder.
+
+---
+
+## Roadmap
+
+See `docs/Roadmap.md`
+
+---
+
+## Status
+
+Current Version: **v0.1.0**
+
+Project Status: **Active Development**
