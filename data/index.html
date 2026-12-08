@@ -1,58 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ESP32 Motion Controller</title>
+
+    <link rel="stylesheet" href="/style.css">
+</head>
+
 <body>
 
-<div class="container">
+    <div class="container">
 
-<h1>ESP32 Motor Controller</h1>
+        <h1>ESP32 Motion Controller</h1>
+        <h3>Version 0.6</h3>
 
-<div class="statusCard">
+        <div class="card">
 
-    <h2>Status</h2>
+            <h2>Motor Status</h2>
 
-    <p>Connection:
-        <span id="connection">Connecting...</span>
-    </p>
+            <table class="statusTable">
 
-    <p>Direction:
-        <span id="direction">Stopped</span>
-    </p>
+                <tr>
+                    <td><strong>Connection</strong></td>
+                    <td id="connection">Connecting...</td>
+                </tr>
 
-    <p>Current PWM:
-        <span id="currentSpeed">0</span>
-    </p>
+                <tr>
+                    <td><strong>State</strong></td>
+                    <td id="state">Stopped</td>
+                </tr>
 
-    <p>Target PWM:
-        <span id="targetSpeed">0</span>
-    </p>
+                <tr>
+                    <td><strong>Direction</strong></td>
+                    <td id="direction">Forward</td>
+                </tr>
 
-</div>
+                <tr>
+                    <td><strong>Current Speed</strong></td>
+                    <td id="currentSpeed">0</td>
+                </tr>
 
-<h3>Speed</h3>
+                <tr>
+                    <td><strong>Target Speed</strong></td>
+                    <td id="targetSpeed">0</td>
+                </tr>
 
-<input
-id="speedSlider"
-type="range"
-min="0"
-max="255"
-value="180">
+            </table>
 
-<h2>
+        </div>
 
-<span id="speedValue">
+        <div class="card">
 
-180
+            <h2>Motor Control</h2>
 
-</span>
+            <p>
+                Speed:
+                <span id="speedValue">180</span>
+            </p>
 
-</h2>
+            <input
+                type="range"
+                id="speedSlider"
+                min="0"
+                max="255"
+                value="180">
 
-<button id="forward">Forward</button>
+            <div class="buttonRow">
 
-<button id="stop">Stop</button>
+                <button id="forward">Forward</button>
 
-<button id="reverse">Reverse</button>
+                <button id="stop">Stop</button>
 
-</div>
+                <button id="reverse">Reverse</button>
 
-<script src="app.js"></script>
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h2>System Information</h2>
+
+            <table class="statusTable">
+
+                <tr>
+                    <td><strong>IP Address</strong></td>
+                    <td id="ip">0.0.0.0</td>
+                </tr>
+
+                <tr>
+                    <td><strong>WiFi RSSI</strong></td>
+                    <td id="rssi">0 dBm</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Free Heap</strong></td>
+                    <td id="heap">0 KB</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Uptime</strong></td>
+                    <td id="uptime">00:00:00</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+    </div>
+
+    <script src="/app.js"></script>
 
 </body>
+
+</html>

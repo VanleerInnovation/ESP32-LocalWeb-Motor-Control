@@ -46,3 +46,13 @@ void Motor::stop()
     ledcWrite(RPWM_CHANNEL, 0);
     ledcWrite(LPWM_CHANNEL, 0);
 }
+
+bool Motor::isForward() const
+{
+    return forwardDirection;
+}
+
+uint8_t Motor::getSpeed() const
+{
+    return currentSpeed;
+}
