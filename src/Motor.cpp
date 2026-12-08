@@ -9,11 +9,9 @@ void Motor::begin()
     digitalWrite(REN_PIN, HIGH);
     digitalWrite(LEN_PIN, HIGH);
 
-    // Configure PWM channels
     ledcSetup(RPWM_CHANNEL, PWM_FREQ, PWM_RESOLUTION);
     ledcSetup(LPWM_CHANNEL, PWM_FREQ, PWM_RESOLUTION);
 
-    // Attach pins to channels
     ledcAttachPin(RPWM_PIN, RPWM_CHANNEL);
     ledcAttachPin(LPWM_PIN, LPWM_CHANNEL);
 
@@ -22,35 +20,23 @@ void Motor::begin()
 
 void Motor::setDirection(bool forward)
 {
-    currentDirection = forward;
+    forwardDirection = forward;
 }
 
 void Motor::setSpeed(uint8_t speed)
 {
     currentSpeed = speed;
 
-    if (currentDirection)
+    if (forwardDirection)
     {
         ledcWrite(LPWM_CHANNEL, 0);
-        ledcWrite(RPWM_CHANNEL, speed);
+        ledcWrite(RPWM_CHANNEL, currentSpeed);
     }
     else
     {
         ledcWrite(RPWM_CHANNEL, 0);
-        ledcWrite(LPWM_CHANNEL, speed);
+        ledcWrite(LPWM_CHANNEL, currentSpeed);
     }
-}
-
-void Motor::forward(uint8_t speed)
-{
-    setDirection(true);
-    setSpeed(speed);
-}
-
-void Motor::reverse(uint8_t speed)
-{
-    setDirection(false);
-    setSpeed(speed);
 }
 
 void Motor::stop()

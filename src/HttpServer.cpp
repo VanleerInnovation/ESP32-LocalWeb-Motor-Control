@@ -110,7 +110,7 @@ void HttpServerManager::begin()
     });
 
     // Reverse
-server.on("/reverse", HTTP_GET, [this]()
+    server.on("/reverse", HTTP_GET, [this]()
     {
 
         Serial.println("Reverse");
@@ -131,6 +131,28 @@ server.on("/reverse", HTTP_GET, [this]()
     server.onNotFound([]()
     {
         server.send(404, "text/plain", "404 Not Found");
+    });
+
+    server.on("/status", HTTP_GET, [this]()
+    {
+    String json = "{";
+
+    json += "\"running\":";
+    json += motion.isRunning() ? "true" : "false";
+
+    json += ",\"direction\":\"";
+    json += motion.isForward() ? "Forward" : "Reverse";
+    json += "\"";
+
+    json += ",\"targetSpeed\":";
+    json += motion.getTargetSpeed();
+
+    json += ",\"currentSpeed\":";
+    json += motion.getCurrentSpeed();
+
+    json += "}";
+
+    server.send(200, "application/json", json);
     });
 
     server.begin();

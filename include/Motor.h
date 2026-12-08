@@ -8,17 +8,13 @@ class Motor
 public:
     void begin();
 
-    void forward(uint8_t speed);
-    void reverse(uint8_t speed);
+    void setDirection(bool forward);
+    void setSpeed(uint8_t speed);
     void stop();
 
-    // NEW
-    void setSpeed(uint8_t speed);
-    void setDirection(bool forward);
-
 private:
+    bool forwardDirection = true;
     uint8_t currentSpeed = 0;
-    bool currentDirection = true;
 };
 
 #endif
