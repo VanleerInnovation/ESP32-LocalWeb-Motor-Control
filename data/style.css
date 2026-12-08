@@ -69,3 +69,12 @@ button
     margin-top:15px;
     font-size:22px;
 }
+
+.statusCard
+{
+    background:#f5f5f5;
+    border-radius:10px;
+    padding:15px;
+    margin-bottom:20px;
+    text-align:left;
+}
