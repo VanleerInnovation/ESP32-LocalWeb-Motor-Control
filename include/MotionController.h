@@ -17,7 +17,7 @@ public:
     void reverse();
     void stop();
 
-    // Status
+    // Status (Declerations)
     uint8_t getTargetSpeed() const;
     uint8_t getCurrentSpeed() const;
     bool isRunning() const;
