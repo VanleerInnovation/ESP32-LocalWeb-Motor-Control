@@ -18,13 +18,13 @@ void MotionController::setTargetSpeed(uint8_t speed)
 
 void MotionController::forward()
 {
-    directionForward = true;
+    direction = Direction::Forward;
     motor.setDirection(true);
 }
 
 void MotionController::reverse()
 {
-    directionForward = false;
+    direction = Direction::Reverse;
     motor.setDirection(false);
 }
 
@@ -35,21 +35,21 @@ void MotionController::stop()
 
 void MotionController::update()
 {
-    if (millis() - lastUpdate < updateTime)
+    if (millis() - lastUpdate < RAMP_INTERVAL_MS)
         return;
 
     lastUpdate = millis();
 
     if (currentSpeed < targetSpeed)
     {
-        currentSpeed += rampStep;
+        currentSpeed += RAMP_STEP;
 
         if (currentSpeed > targetSpeed)
             currentSpeed = targetSpeed;
     }
     else if (currentSpeed > targetSpeed)
     {
-        currentSpeed -= rampStep;
+        currentSpeed -= RAMP_STEP;
 
         if (currentSpeed < targetSpeed)
             currentSpeed = targetSpeed;
@@ -82,5 +82,28 @@ bool MotionController::isRunning() const
 
 bool MotionController::isForward() const
 {
-    return directionForward;
+    return direction == Direction::Forward;
+}
+
+MotionState MotionController::getState() const
+{
+    return state;
+}
+
+Direction MotionController::getDirection() const
+{
+    return direction;
+}
+
+MotionStatus MotionController::getStatus() const
+{
+    MotionStatus status;
+
+    status.running = isRunning();
+    status.direction = direction;
+    status.state = state;
+    status.currentSpeed = currentSpeed;
+    status.targetSpeed = targetSpeed;
+
+    return status;
 }
