@@ -3,6 +3,8 @@
 #include <Arduino.h>
 #include <WebServer.h>
 #include <LittleFS.h>
+#include <WiFi.h>
+#include <esp_system.h>
 
 WebServer server(80);
 
@@ -68,40 +70,33 @@ void HttpServerManager::begin()
     // Speed
     server.on("/speed", HTTP_GET, [this]()
     {
-      if (server.hasArg("value"))
-      {
-            uint8_t newSpeed = server.arg("value").toInt();
-            
+        if (server.hasArg("value"))
+        {
+            speed = server.arg("value").toInt();
+
             Serial.print("Speed = ");
             Serial.println(speed);
 
             motion.setTargetSpeed(speed);
-        
-     }
+        }
 
-    server.send(200, "text/plain", "OK");
+        server.send(200, "text/plain", "OK");
     });
 
     // Forward
     server.on("/forward", HTTP_GET, [this]()
     {
-    
         Serial.println("Forward");
 
         motion.forward();
-
-        if (motion.getTargetSpeed() == 0)
-        {
-            motion.setTargetSpeed(180);
-        }
+        motion.setTargetSpeed(speed);
 
         server.send(200, "text/plain", "OK");
-
     });
+
     // Stop
     server.on("/stop", HTTP_GET, [this]()
     {
-
         Serial.println("Stop");
 
         motion.stop();
@@ -112,7 +107,6 @@ void HttpServerManager::begin()
     // Reverse
     server.on("/reverse", HTTP_GET, [this]()
     {
-
         Serial.println("Reverse");
 
         motion.reverse();
@@ -121,38 +115,87 @@ void HttpServerManager::begin()
         server.send(200, "text/plain", "OK");
     });
 
-    // Ignore favicon requests
+    // Ignore favicon
     server.on("/favicon.ico", HTTP_GET, []()
     {
         server.send(204);
     });
 
-    // 404 handler
+    // JSON Status
+    server.on("/status", HTTP_GET, [this]()
+    {
+        String json = "{";
+
+        json += "\"running\":";
+        json += motion.isRunning() ? "true" : "false";
+
+        json += ",\"direction\":\"";
+        json += motion.isForward() ? "Forward" : "Reverse";
+        json += "\"";
+
+        json += ",\"targetSpeed\":";
+        json += motion.getTargetSpeed();
+
+        json += ",\"currentSpeed\":";
+        json += motion.getCurrentSpeed();
+
+        json += ",\"state\":\"";
+
+        switch (motion.getState())
+        {
+            case MotionState::Stopped:
+                json += "Stopped";
+                break;
+
+            case MotionState::Accelerating:
+                json += "Accelerating";
+                break;
+
+            case MotionState::Running:
+                json += "Running";
+                break;
+
+            case MotionState::Decelerating:
+                json += "Decelerating";
+                break;
+
+            case MotionState::WaitingForReverse:
+                json += "WaitingForReverse";
+                break;
+
+            case MotionState::ChangingDirection:
+                json += "ChangingDirection";
+                break;
+
+            case MotionState::Fault:
+                json += "Fault";
+                break;
+        }
+
+        json += "\"";
+
+        json += ",\"uptime\":";
+        json += millis();
+
+        json += ",\"heap\":";
+        json += ESP.getFreeHeap();
+
+        json += ",\"ip\":\"";
+        json += WiFi.localIP().toString();
+        json += "\"";
+
+        json += ",\"rssi\":";
+        json += WiFi.RSSI();
+
+        json += "}";
+
+        server.send(200, "application/json", json);
+    });
+
+    // 404
     server.onNotFound([]()
     {
         server.send(404, "text/plain", "404 Not Found");
-    });
-
-    server.on("/status", HTTP_GET, [this]()
-    {
-    String json = "{";
-
-    json += "\"running\":";
-    json += motion.isRunning() ? "true" : "false";
-
-    json += ",\"direction\":\"";
-    json += motion.isForward() ? "Forward" : "Reverse";
-    json += "\"";
-
-    json += ",\"targetSpeed\":";
-    json += motion.getTargetSpeed();
-
-    json += ",\"currentSpeed\":";
-    json += motion.getCurrentSpeed();
-
-    json += "}";
-
-    server.send(200, "application/json", json);
     });
 
     server.begin();

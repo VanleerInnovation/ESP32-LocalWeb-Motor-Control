@@ -1,4 +1,5 @@
 #include "MotionController.h"
+#include "Config.h"
 
 MotionController::MotionController(Motor& motor)
     : motor(motor)
@@ -7,103 +8,248 @@ MotionController::MotionController(Motor& motor)
 
 void MotionController::begin()
 {
-    currentSpeed = 0;
-    targetSpeed = 0;
-}
+    status.state = MotionState::Stopped;
+    status.direction = Direction::Forward;
+    status.running = false;
+    status.fault = false;
+    status.currentSpeed = 0;
+    status.targetSpeed = DEFAULT_SPEED;
 
-void MotionController::setTargetSpeed(uint8_t speed)
-{
-    targetSpeed = speed;
-}
-
-void MotionController::forward()
-{
-    direction = Direction::Forward;
     motor.setDirection(true);
-}
-
-void MotionController::reverse()
-{
-    direction = Direction::Reverse;
-    motor.setDirection(false);
-}
-
-void MotionController::stop()
-{
-    targetSpeed = 0;
+    motor.stop();
 }
 
 void MotionController::update()
 {
-    if (millis() - lastUpdate < RAMP_INTERVAL_MS)
+    updateStateMachine();
+    updateRamp();
+    applyMotorOutputs();
+
+    status.uptime = millis();
+
+    static MotionState lastState = MotionState::Fault;
+
+if (lastState != status.state)
+{
+    Serial.print("State -> ");
+
+    switch (status.state)
+    {
+        case MotionState::Stopped:
+            Serial.println("Stopped");
+            break;
+
+        case MotionState::Accelerating:
+            Serial.println("Accelerating");
+            break;
+
+        case MotionState::Running:
+            Serial.println("Running");
+            break;
+
+        case MotionState::Decelerating:
+            Serial.println("Decelerating");
+            break;
+
+        case MotionState::ChangingDirection:
+            Serial.println("ChangingDirection");
+            break;
+
+        default:
+            break;
+    }
+
+    lastState = status.state;
+}
+}
+
+void MotionController::forward()
+{
+    requestedDirection = Direction::Forward;
+
+    if (status.direction != Direction::Forward)
+    {
+        enterState(MotionState::ChangingDirection);
+    }
+    else
+    {
+        status.targetSpeed = DEFAULT_SPEED;
+    }
+}
+
+void MotionController::reverse()
+{
+    requestedDirection = Direction::Reverse;
+
+    if (status.direction != Direction::Reverse)
+    {
+        enterState(MotionState::ChangingDirection);
+    }
+    else
+    {
+        status.targetSpeed = DEFAULT_SPEED;
+    }
+}
+
+void MotionController::stop()
+{
+    status.targetSpeed = 0;
+
+    enterState(MotionState::Decelerating);
+}
+
+void MotionController::setTargetSpeed(uint8_t speed)
+{
+    status.targetSpeed = speed;
+}
+
+void MotionController::enterState(MotionState newState)
+{
+    if (status.state == newState)
         return;
 
-    lastUpdate = millis();
+    status.state = newState;
+    stateStartTime = millis();
+}
 
-    if (currentSpeed < targetSpeed)
+void MotionController::updateStateMachine()
+{
+    switch (status.state)
     {
-        currentSpeed += RAMP_STEP;
+        case MotionState::Stopped:
 
-        if (currentSpeed > targetSpeed)
-            currentSpeed = targetSpeed;
+            status.running = false;
+
+            if (status.targetSpeed > 0)
+            {
+                enterState(MotionState::Accelerating);
+            }
+
+            break;
+
+        case MotionState::Accelerating:
+
+            status.running = true;
+
+            if (status.currentSpeed >= status.targetSpeed)
+            {
+                enterState(MotionState::Running);
+            }
+
+            break;
+
+        case MotionState::Running:
+
+            if (status.targetSpeed == 0)
+            {
+                enterState(MotionState::Decelerating);
+            }
+
+            break;
+
+        case MotionState::Decelerating:
+
+            if (status.currentSpeed == 0)
+            {
+                enterState(MotionState::Stopped);
+            }
+
+            break;
+
+        case MotionState::ChangingDirection:
+
+            // First, command a stop.
+            status.targetSpeed = 0;
+
+            // Wait until we're stopped.
+            if (status.currentSpeed == 0)
+            {
+                status.direction = requestedDirection;
+
+                motor.setDirection(status.direction == Direction::Forward);
+
+                status.targetSpeed = DEFAULT_SPEED;
+
+                enterState(MotionState::Accelerating);
+            }
+
+            break;
+
+        case MotionState::WaitingForReverse:
+
+            break;
+
+        case MotionState::Fault:
+
+            break;
     }
-    else if (currentSpeed > targetSpeed)
+}
+void MotionController::updateRamp()
+{
+    if (millis() - lastRampUpdate < RAMP_INTERVAL_MS)
+        return;
+
+    lastRampUpdate = millis();
+
+    if (status.currentSpeed < status.targetSpeed)
     {
-        currentSpeed -= RAMP_STEP;
+        status.currentSpeed += RAMP_STEP;
 
-        if (currentSpeed < targetSpeed)
-            currentSpeed = targetSpeed;
+        if (status.currentSpeed > status.targetSpeed)
+            status.currentSpeed = status.targetSpeed;
     }
+    else if (status.currentSpeed > status.targetSpeed)
+    {
+        status.currentSpeed -= RAMP_STEP;
 
-    if (currentSpeed == 0)
+        if (status.currentSpeed < status.targetSpeed)
+            status.currentSpeed = status.targetSpeed;
+    }
+}
+
+void MotionController::applyMotorOutputs()
+{
+    if (status.currentSpeed == 0)
     {
         motor.stop();
     }
     else
     {
-        motor.setSpeed(currentSpeed);
+        motor.setSpeed(status.currentSpeed);
     }
-}
-
-uint8_t MotionController::getTargetSpeed() const
-{
-    return targetSpeed;
-}
-
-uint8_t MotionController::getCurrentSpeed() const
-{
-    return currentSpeed;
-}
-
-bool MotionController::isRunning() const
-{
-    return currentSpeed > 0;
-}
-
-bool MotionController::isForward() const
-{
-    return direction == Direction::Forward;
-}
-
-MotionState MotionController::getState() const
-{
-    return state;
-}
-
-Direction MotionController::getDirection() const
-{
-    return direction;
 }
 
 MotionStatus MotionController::getStatus() const
 {
-    MotionStatus status;
-
-    status.running = isRunning();
-    status.direction = direction;
-    status.state = state;
-    status.currentSpeed = currentSpeed;
-    status.targetSpeed = targetSpeed;
-
     return status;
+}
+
+MotionState MotionController::getState() const
+{
+    return status.state;
+}
+
+Direction MotionController::getDirection() const
+{
+    return status.direction;
+}
+
+bool MotionController::isRunning() const
+{
+    return status.running;
+}
+
+bool MotionController::isForward() const
+{
+    return status.direction == Direction::Forward;
+}
+
+uint8_t MotionController::getCurrentSpeed() const
+{
+    return status.currentSpeed;
+}
+
+uint8_t MotionController::getTargetSpeed() const
+{
+    return status.targetSpeed;
 }

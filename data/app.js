@@ -26,13 +26,12 @@ document.getElementById("stop").onclick = function ()
     fetch("/stop");
 };
 
-// UPDATE STATUS - Refreshes page automatically
+// UPDATE STATUS - Refreshed mage automatically
 async function updateStatus()
 {
     try
     {
         const response = await fetch("/status");
-
         const data = await response.json();
 
         document.getElementById("connection").textContent = "Connected";
@@ -45,12 +44,41 @@ async function updateStatus()
 
         document.getElementById("targetSpeed").textContent =
             data.targetSpeed;
+
+        document.getElementById("state").textContent =
+            data.state;
+
+        document.getElementById("heap").textContent =
+            Math.round(data.heap / 1024) + " KB";
+
+        document.getElementById("rssi").textContent =
+            data.rssi + " dBm";
+
+        document.getElementById("ip").textContent =
+            data.ip;
+
+        document.getElementById("uptime").textContent =
+            formatTime(data.uptime);
     }
-    catch
+    catch (err)
     {
-        document.getElementById("connection").textContent =
-            "Disconnected";
+        document.getElementById("connection").textContent = "Disconnected";
     }
+}
+
+function formatTime(ms)
+{
+    const totalSeconds = Math.floor(ms / 1000);
+
+    const hours = Math.floor(totalSeconds / 3600);
+    const minutes = Math.floor((totalSeconds % 3600) / 60);
+    const seconds = totalSeconds % 60;
+
+    return (
+        String(hours).padStart(2, "0") + ":" +
+        String(minutes).padStart(2, "0") + ":" +
+        String(seconds).padStart(2, "0")
+    );
 }
 
 setInterval(updateStatus, 250);

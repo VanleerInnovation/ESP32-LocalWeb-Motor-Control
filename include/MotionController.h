@@ -1,47 +1,76 @@
 #ifndef MOTION_CONTROLLER_H
 #define MOTION_CONTROLLER_H
 
+#include <Arduino.h>
+
 #include "Motor.h"
 #include "Types.h"
-#include "Config.h"
 
 class MotionController
 {
 public:
+    explicit MotionController(Motor& motor);
 
-    MotionController(Motor& motor);
-
+    // Lifecycle
     void begin();
     void update();
 
-    void setTargetSpeed(uint8_t speed);
-
+    // Motion Commands
     void forward();
     void reverse();
     void stop();
 
-    uint8_t getTargetSpeed() const;
-    uint8_t getCurrentSpeed() const;
+    void setTargetSpeed(uint8_t speed);
+
+    // Status
+    MotionStatus getStatus() const;
+
+    MotionState getState() const;
+    Direction getDirection() const;
 
     bool isRunning() const;
     bool isForward() const;
 
-    MotionState getState() const;
-    Direction getDirection() const;
-    MotionStatus getStatus() const;
+    uint8_t getCurrentSpeed() const;
+    uint8_t getTargetSpeed() const;
 
 private:
+    //---------------------------------------
+    // Hardware
+    //---------------------------------------
 
     Motor& motor;
 
-    uint8_t targetSpeed = 0;
-    uint8_t currentSpeed = 0;
+    //---------------------------------------
+    // Runtime Status
+    //---------------------------------------
 
-    MotionState state = MotionState::Stopped;
-    Direction direction = Direction::Forward;
+    MotionStatus status;
 
-    unsigned long lastUpdate = 0;
+    //---------------------------------------
+    // Requested Motion
+    //---------------------------------------
 
+    Direction requestedDirection = Direction::Forward;
+
+    //---------------------------------------
+    // Timers
+    //---------------------------------------
+
+    unsigned long lastRampUpdate = 0;
+    unsigned long stateStartTime = 0;
+
+    //---------------------------------------
+    // Internal Functions
+    //---------------------------------------
+
+    void enterState(MotionState newState);
+
+    void updateStateMachine();
+
+    void updateRamp();
+
+    void applyMotorOutputs();
 };
 
 #endif
