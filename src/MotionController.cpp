@@ -12,6 +12,7 @@ void MotionController::begin()
     status.direction = Direction::Forward;
     status.running = false;
     status.fault = false;
+    status.enabled = false;
     status.currentSpeed = 0;
     status.targetSpeed = DEFAULT_SPEED;
 
@@ -66,41 +67,45 @@ if (lastState != status.state)
 void MotionController::forward()
 {
     requestedDirection = Direction::Forward;
+    status.enabled = true;
 
     if (status.direction != Direction::Forward)
     {
         enterState(MotionState::ChangingDirection);
-    }
-    else
-    {
-        status.targetSpeed = DEFAULT_SPEED;
     }
 }
 
 void MotionController::reverse()
 {
     requestedDirection = Direction::Reverse;
+    status.enabled = true;
 
     if (status.direction != Direction::Reverse)
     {
         enterState(MotionState::ChangingDirection);
     }
-    else
-    {
-        status.targetSpeed = DEFAULT_SPEED;
-    }
 }
 
 void MotionController::stop()
 {
-    status.targetSpeed = 0;
-
+    status.enabled = false;
     enterState(MotionState::Decelerating);
 }
 
 void MotionController::setTargetSpeed(uint8_t speed)
 {
-    status.targetSpeed = speed;
+    if (speed == 0)
+    {
+        status.targetSpeed = 0;
+    }
+    else if (speed < MIN_RUNNING_SPEED)
+    {
+        status.targetSpeed = MIN_RUNNING_SPEED;
+    }
+    else
+    {
+        status.targetSpeed = speed;
+    }
 }
 
 void MotionController::enterState(MotionState newState)
@@ -120,9 +125,16 @@ void MotionController::updateStateMachine()
 
             status.running = false;
 
-            if (status.targetSpeed > 0)
+            if (status.enabled)
             {
-                enterState(MotionState::Accelerating);
+                if (status.direction != requestedDirection)
+                {
+                    enterState(MotionState::ChangingDirection);
+                }
+                else
+                {
+                    enterState(MotionState::Accelerating);
+                }
             }
 
             break;
@@ -140,7 +152,7 @@ void MotionController::updateStateMachine()
 
         case MotionState::Running:
 
-            if (status.targetSpeed == 0)
+            if (!status.enabled)
             {
                 enterState(MotionState::Decelerating);
             }
@@ -158,17 +170,12 @@ void MotionController::updateStateMachine()
 
         case MotionState::ChangingDirection:
 
-            // First, command a stop.
-            status.targetSpeed = 0;
-
             // Wait until we're stopped.
             if (status.currentSpeed == 0)
             {
                 status.direction = requestedDirection;
 
                 motor.setDirection(status.direction == Direction::Forward);
-
-                status.targetSpeed = DEFAULT_SPEED;
 
                 enterState(MotionState::Accelerating);
             }
@@ -184,26 +191,45 @@ void MotionController::updateStateMachine()
             break;
     }
 }
-void MotionController::updateRamp()
+    void MotionController::updateRamp()
 {
     if (millis() - lastRampUpdate < RAMP_INTERVAL_MS)
         return;
 
     lastRampUpdate = millis();
 
-    if (status.currentSpeed < status.targetSpeed)
+    uint8_t desiredSpeed = 0;
+
+    switch (status.state)
+    {
+        case MotionState::Accelerating:
+        case MotionState::Running:
+            desiredSpeed = status.targetSpeed;
+            break;
+
+        case MotionState::Decelerating:
+        case MotionState::ChangingDirection:
+        case MotionState::Stopped:
+        case MotionState::WaitingForReverse:
+        case MotionState::Fault:
+        default:
+            desiredSpeed = 0;
+            break;
+    }
+
+    if (status.currentSpeed < desiredSpeed)
     {
         status.currentSpeed += RAMP_STEP;
 
-        if (status.currentSpeed > status.targetSpeed)
-            status.currentSpeed = status.targetSpeed;
+        if (status.currentSpeed > desiredSpeed)
+            status.currentSpeed = desiredSpeed;
     }
-    else if (status.currentSpeed > status.targetSpeed)
+    else if (status.currentSpeed > desiredSpeed)
     {
         status.currentSpeed -= RAMP_STEP;
 
-        if (status.currentSpeed < status.targetSpeed)
-            status.currentSpeed = status.targetSpeed;
+        if (status.currentSpeed < desiredSpeed)
+            status.currentSpeed = desiredSpeed;
     }
 }
 

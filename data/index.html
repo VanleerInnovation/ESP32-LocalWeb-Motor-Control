@@ -13,8 +13,14 @@
 
     <div class="container">
 
-        <h1>ESP32 Motion Controller</h1>
-        <h3>Version 0.6</h3>
+        <header>
+            <h1>ESP32 Motion Controller</h1>
+            <h3>Version 0.6.0</h3>
+        </header>
+
+        <!-- ========================================= -->
+        <!-- Motor Status -->
+        <!-- ========================================= -->
 
         <div class="card">
 
@@ -25,6 +31,11 @@
                 <tr>
                     <td><strong>Connection</strong></td>
                     <td id="connection">Connecting...</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Running</strong></td>
+                    <td id="running">No</td>
                 </tr>
 
                 <tr>
@@ -51,14 +62,20 @@
 
         </div>
 
+        <!-- ========================================= -->
+        <!-- Motor Control -->
+        <!-- ========================================= -->
+
         <div class="card">
 
             <h2>Motor Control</h2>
 
-            <p>
-                Speed:
+            <div class="speedDisplay">
+
+                <span>Speed</span>
                 <span id="speedValue">180</span>
-            </p>
+
+            </div>
 
             <input
                 type="range"
@@ -67,23 +84,49 @@
                 max="255"
                 value="180">
 
+            <div class="speedBarBackground">
+
+                <div id="speedBar" class="speedBar"></div>
+
+            </div>
+
             <div class="buttonRow">
 
-                <button id="forward">Forward</button>
+                <button id="forward">
+                    Forward
+                </button>
 
-                <button id="stop">Stop</button>
+                <button id="stop">
+                    Stop
+                </button>
 
-                <button id="reverse">Reverse</button>
+                <button id="reverse">
+                    Reverse
+                </button>
 
             </div>
 
         </div>
+
+        <!-- ========================================= -->
+        <!-- System Information -->
+        <!-- ========================================= -->
 
         <div class="card">
 
             <h2>System Information</h2>
 
             <table class="statusTable">
+
+                <tr>
+                    <td><strong>Firmware</strong></td>
+                    <td id="firmware">v0.6.0</td>
+                </tr>
+
+                <tr>
+                    <td><strong>Build</strong></td>
+                    <td id="build">-</td>
+                </tr>
 
                 <tr>
                     <td><strong>IP Address</strong></td>
@@ -108,6 +151,20 @@
             </table>
 
         </div>
+
+        <footer>
+
+            <hr>
+
+            <p>
+                ESP32 Local Web Motor Controller
+            </p>
+
+            <p>
+                Designed by Vanleer Innovation
+            </p>
+
+        </footer>
 
     </div>
 
