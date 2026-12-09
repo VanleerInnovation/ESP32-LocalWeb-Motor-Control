@@ -186,7 +186,16 @@ void HttpServerManager::begin()
 
         json += ",\"rssi\":";
         json += WiFi.RSSI();
+        json += ",\"firmware\":\"v0.6.0\"";
 
+        json += ",\"build\":\"";
+        json += __DATE__;
+        json += " ";
+        json += __TIME__;
+        json += "\"";
+
+
+        
         json += "}";
 
         server.send(200, "application/json", json);

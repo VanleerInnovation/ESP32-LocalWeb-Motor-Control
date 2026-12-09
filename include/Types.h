@@ -22,19 +22,14 @@ enum class MotionState
 
 struct MotionStatus
 {
-    MotionState state = MotionState::Stopped;
-
-    Direction direction = Direction::Forward;
-
-    bool running = false;
-
-    bool fault = false;
-
-    uint8_t currentSpeed = 0;
-
-    uint8_t targetSpeed = 0;
-
-    unsigned long uptime = 0;
+    bool running;
+    bool enabled;       
+    Direction direction;
+    MotionState state;
+    bool fault;
+    uint8_t currentSpeed;
+    uint8_t targetSpeed;
+    uint32_t uptime;
 };
 
 #endif

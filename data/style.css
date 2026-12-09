@@ -1,80 +1,182 @@
+/* ===================================================
+   ESP32 Local Web Motor Controller
+   Version 0.6
+=================================================== */
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
 body{
-
-font-family:Arial;
-
-background:#1f1f1f;
-
-color:white;
-
-text-align:center;
-
-margin-top:50px;
-
+    font-family:Arial, Helvetica, sans-serif;
+    background:#1f2937;
+    color:#f5f5f5;
+    padding:30px;
 }
 
 .container{
-
-width:350px;
-
-margin:auto;
-
+    max-width:900px;
+    margin:auto;
 }
 
-button{
-
-width:100%;
-
-padding:18px;
-
-margin:10px;
-
-font-size:20px;
-
-border:none;
-
-border-radius:8px;
-
-cursor:pointer;
-
+header{
+    text-align:center;
+    margin-bottom:30px;
 }
 
-#forward{
-
-background:#2ecc71;
-
+h1{
+    font-size:34px;
+    margin-bottom:5px;
 }
 
-#stop{
-
-background:#e74c3c;
-
+h2{
+    margin-bottom:15px;
+    color:#4fc3f7;
 }
 
-#reverse{
-
-background:#3498db;
-
+h3{
+    color:#cfd8dc;
+    font-weight:normal;
 }
 
-input[type=range]
-{
-    width:100%;
+/* ===========================
+   Cards
+=========================== */
+
+.card{
+    background:#2d3748;
+    border-radius:12px;
+    padding:20px;
     margin-bottom:25px;
+    box-shadow:0 4px 10px rgba(0,0,0,.35);
 }
 
-button
-{
+/* ===========================
+   Tables
+=========================== */
+
+.statusTable{
     width:100%;
-    height:60px;
-    margin-top:15px;
-    font-size:22px;
+    border-collapse:collapse;
 }
 
-.statusCard
-{
-    background:#f5f5f5;
+.statusTable td{
+    padding:10px 6px;
+    border-bottom:1px solid #4a5568;
+}
+
+.statusTable tr:last-child td{
+    border-bottom:none;
+}
+
+/* ===========================
+   Speed Display
+=========================== */
+
+.speedDisplay{
+    display:flex;
+    justify-content:space-between;
+    font-size:20px;
+    margin-bottom:12px;
+    font-weight:bold;
+}
+
+input[type=range]{
+    width:100%;
+    margin:15px 0;
+}
+
+/* ===========================
+   Progress Bar
+=========================== */
+
+.speedBarBackground{
+    width:100%;
+    height:18px;
+    background:#555;
     border-radius:10px;
-    padding:15px;
+    overflow:hidden;
     margin-bottom:20px;
-    text-align:left;
+}
+
+.speedBar{
+    width:0%;
+    height:100%;
+    background:#4caf50;
+    transition:width .20s ease;
+}
+
+/* ===========================
+   Buttons
+=========================== */
+
+.buttonRow{
+    display:flex;
+    justify-content:space-between;
+    gap:15px;
+}
+
+.buttonRow button{
+    flex:1;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    font-size:16px;
+    cursor:pointer;
+    background:#1976d2;
+    color:white;
+    transition:.2s;
+}
+
+.buttonRow button:hover{
+    background:#2196f3;
+    transform:translateY(-2px);
+}
+
+.buttonRow button:active{
+    transform:translateY(0px);
+}
+
+button.active{
+    background:#2e7d32;
+    box-shadow:0 0 12px rgba(76,175,80,.6);
+}
+
+/* ===========================
+   Footer
+=========================== */
+
+footer{
+    text-align:center;
+    color:#b0bec5;
+    margin-top:30px;
+    font-size:14px;
+}
+
+footer hr{
+    border:none;
+    border-top:1px solid #555;
+    margin-bottom:15px;
+}
+
+/* ===========================
+   Responsive
+=========================== */
+
+@media (max-width:700px){
+
+    body{
+        padding:15px;
+    }
+
+    .buttonRow{
+        flex-direction:column;
+    }
+
+    h1{
+        font-size:28px;
+    }
+
 }
